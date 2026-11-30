@@ -399,7 +399,7 @@ impl PortfolioView {
         } else {
             330.0
         };
-        let portrait_h = portrait_w * (978.0 / 560.0);
+        let portrait_h = portrait_w * (655.0 / 375.0);
 
         let container_w = viewport_w.min(1180.0);
         let available_left_w = if is_mobile {

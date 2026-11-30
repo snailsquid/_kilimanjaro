@@ -69,12 +69,14 @@ def make_coral_block(w: int, h: int, seed: int = 42) -> Image.Image:
 
 
 def generate_portrait():
-    """Transform ryo.png into 1-bit Klein-blue/white dithered portrait with coral eye accent."""
+    """Transform ryo.png (375x655) into 1-bit Klein-blue/white dithered portrait with coral eye overprint."""
     src_path = SOURCE_DIR / "ryo.png"
     src = Image.open(src_path).convert("L")
-    # Scale up cleanly using nearest-neighbor to preserve crisp 1-bit dither dots
-    target_w = 560
-    target_h = int(src.height * (target_w / src.width))
+    # Exact integer 2x nearest-neighbor scale (375x655 -> 750x1310) so every original 1-bit dot
+    # stays a clean 2x2 pixel block with zero non-integer dot doubling or moire.
+    scale = 2
+    target_w = src.width * scale
+    target_h = src.height * scale
     src = src.resize((target_w, target_h), Image.Resampling.NEAREST)
 
     gray = np.array(src)
@@ -85,10 +87,10 @@ def generate_portrait():
     out[white_mask] = (*CHALK_WHITE, 255)
 
     # Coral-orange overprint block over the eyes/upper face (matching Post1.png placement & blend)
-    bx0 = int(target_w * 0.19)
-    by0 = int(target_h * 0.24)
-    bx1 = int(target_w * 0.48)
-    by1 = int(target_h * 0.37)
+    bx0 = int(target_w * 0.21)
+    by0 = int(target_h * 0.245)
+    bx1 = int(target_w * 0.50)
+    by1 = int(target_h * 0.38)
     bw, bh = bx1 - bx0, by1 - by0
 
     coral = np.array(make_coral_block(bw, bh, seed=101), dtype=np.float32)
@@ -102,9 +104,9 @@ def generate_portrait():
 
     out[by0:by1, bx0:bx1] = blended.astype(np.uint8)
 
-    img = Image.fromarray(out, "RGBA")
+    img = Image.fromarray(out)
     img.save(IMAGES_DIR / "portrait_ryo.png", optimize=True)
-    print(f"Generated portrait_ryo.png ({target_w}x{target_h})")
+    print(f"Generated portrait_ryo.png ({target_w}x{target_h}, integer {scale}x of {src.width // scale}x{src.height // scale})")
 
 
 def generate_blurred_title(

@@ -2,9 +2,9 @@ use std::sync::Arc;
 
 use gpui::prelude::*;
 use gpui::{
-    AnyElement, Background, Context, CursorStyle, Div, FontWeight, HighlightStyle, ImageSource,
-    ObjectFit, ScrollHandle, StyledText, Window, div, img, linear_color_stop, linear_gradient,
-    point, px, relative, rgb, rgba,
+    AnyElement, Background, Context, CursorStyle, Div, FocusHandle, FontWeight, HighlightStyle,
+    ImageSource, KeyDownEvent, ObjectFit, ScrollEvent, ScrollHandle, StyledText, Window, div,
+    img, linear_color_stop, linear_gradient, point, px, relative, rgb, rgba,
 };
 
 use crate::assets::PortfolioAssets;
@@ -83,6 +83,24 @@ fn coral_gradient() -> Background {
     )
 }
 
+fn now_ms() -> f64 {
+    web_sys::window()
+        .and_then(|w| w.performance())
+        .map(|p| p.now())
+        .unwrap_or(0.0)
+}
+
+fn publish_scroll_state(current: f32, target: f32, animating: bool) {
+    if let Some(root) = web_sys::window()
+        .and_then(|w| w.document())
+        .and_then(|d| d.document_element())
+    {
+        let _ = root.set_attribute("data-scroll-y", &format!("{current:.1}"));
+        let _ = root.set_attribute("data-scroll-target-y", &format!("{target:.1}"));
+        let _ = root.set_attribute("data-scroll-animating", if animating { "1" } else { "0" });
+    }
+}
+
 fn open_mailto() {
     if let Some(window) = web_sys::window() {
         let _ = window.location().set_href("mailto:work@arkk.dev");
@@ -97,19 +115,173 @@ fn open_external(url: &str) {
 
 pub struct PortfolioView {
     assets: PortfolioAssets,
+    focus_handle: FocusHandle,
     scroll_handle: ScrollHandle,
+    current_scroll_y: f32,
+    target_scroll_y: f32,
+    ease_speed: f32,
+    animating: bool,
+    last_frame_ms: Option<f64>,
+    focused_once: bool,
 }
 
 impl PortfolioView {
-    pub fn new(_cx: &mut Context<Self>) -> Self {
+    pub fn new(cx: &mut Context<Self>) -> Self {
+        publish_scroll_state(0.0, 0.0, false);
         Self {
             assets: PortfolioAssets::load(),
+            focus_handle: cx.focus_handle(),
             scroll_handle: ScrollHandle::new(),
+            current_scroll_y: 0.0,
+            target_scroll_y: 0.0,
+            ease_speed: 12.0,
+            animating: false,
+            last_frame_ms: None,
+            focused_once: false,
         }
     }
 
-    fn scroll_to(&self, y: f32) {
-        self.scroll_handle.set_offset(point(px(0.0), px(-y)));
+    fn max_scroll_y(&self) -> f32 {
+        let max_y: f32 = self.scroll_handle.max_offset().y.into();
+        max_y.max(0.0)
+    }
+
+    fn sync_current_from_handle(&mut self) {
+        if !self.animating {
+            let offset_y: f32 = self.scroll_handle.offset().y.into();
+            let actual = (-offset_y).clamp(0.0, self.max_scroll_y());
+            self.current_scroll_y = actual;
+            self.target_scroll_y = actual;
+        }
+    }
+
+    fn animate_scroll_to(
+        &mut self,
+        target_y: f32,
+        speed: f32,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.sync_current_from_handle();
+        let max_y = self.max_scroll_y();
+        self.target_scroll_y = target_y.clamp(0.0, max_y);
+        self.ease_speed = speed;
+        self.start_scroll_animation(window, cx);
+    }
+
+    fn animate_scroll_by(
+        &mut self,
+        delta_y: f32,
+        speed: f32,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.sync_current_from_handle();
+        let max_y = self.max_scroll_y();
+        self.target_scroll_y = (self.target_scroll_y + delta_y).clamp(0.0, max_y);
+        self.ease_speed = speed;
+        self.start_scroll_animation(window, cx);
+    }
+
+    fn start_scroll_animation(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if (self.target_scroll_y - self.current_scroll_y).abs() < 0.5 {
+            self.current_scroll_y = self.target_scroll_y;
+            self.scroll_handle
+                .set_offset(point(px(0.0), px(-self.current_scroll_y)));
+            self.animating = false;
+            self.last_frame_ms = None;
+            publish_scroll_state(self.current_scroll_y, self.target_scroll_y, false);
+            cx.notify();
+            return;
+        }
+
+        if self.animating {
+            publish_scroll_state(self.current_scroll_y, self.target_scroll_y, true);
+            return;
+        }
+
+        self.animating = true;
+        self.last_frame_ms = Some(now_ms());
+        publish_scroll_state(self.current_scroll_y, self.target_scroll_y, true);
+        self.schedule_scroll_frame(window, cx);
+    }
+
+    fn schedule_scroll_frame(&self, window: &mut Window, cx: &mut Context<Self>) {
+        let entity = cx.entity().downgrade();
+        window.on_next_frame(move |window, cx| {
+            let _ = entity.update(cx, |this, cx| {
+                this.step_scroll(window, cx);
+            });
+        });
+    }
+
+    fn step_scroll(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.animating {
+            return;
+        }
+
+        let now = now_ms();
+        let dt_secs = self
+            .last_frame_ms
+            .map(|prev| ((now - prev) / 1000.0).clamp(0.004, 0.05) as f32)
+            .unwrap_or(1.0 / 60.0);
+        self.last_frame_ms = Some(now);
+
+        let max_y = self.max_scroll_y();
+        self.target_scroll_y = self.target_scroll_y.clamp(0.0, max_y);
+
+        let diff = self.target_scroll_y - self.current_scroll_y;
+        let alpha = 1.0 - (-self.ease_speed * dt_secs).exp();
+        self.current_scroll_y += diff * alpha;
+
+        if (self.target_scroll_y - self.current_scroll_y).abs() < 0.5 {
+            self.current_scroll_y = self.target_scroll_y;
+            self.animating = false;
+            self.last_frame_ms = None;
+        }
+
+        self.scroll_handle
+            .set_offset(point(px(0.0), px(-self.current_scroll_y)));
+        publish_scroll_state(self.current_scroll_y, self.target_scroll_y, self.animating);
+        cx.notify();
+
+        if self.animating {
+            self.schedule_scroll_frame(window, cx);
+        }
+    }
+
+    fn on_scroll_wheel(
+        &mut self,
+        event: &ScrollEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        // Intercept wheel deltas so stepped mouse wheels glide smoothly while trackpads stay crisp.
+        let delta_y: f32 = event.delta.pixel_delta(px(36.0)).y.into();
+        if delta_y.abs() < 0.01 {
+            return;
+        }
+        cx.stop_propagation();
+        let speed = if event.delta.precise() { 16.0 } else { 11.5 };
+        self.animate_scroll_by(-delta_y, speed, window, cx);
+    }
+
+    fn on_key_down(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        let vh: f32 = window.viewport_size().height.into();
+        let page_step = (vh * 0.85).max(280.0);
+        match event.keystroke.key.as_str() {
+            "down" => self.animate_scroll_by(140.0, 12.0, window, cx),
+            "up" => self.animate_scroll_by(-140.0, 12.0, window, cx),
+            "pagedown" | "space" => self.animate_scroll_by(page_step, 9.5, window, cx),
+            "pageup" => self.animate_scroll_by(-page_step, 9.5, window, cx),
+            "home" => self.animate_scroll_to(0.0, 8.5, window, cx),
+            "end" => {
+                let max_y = self.max_scroll_y();
+                self.animate_scroll_to(max_y, 8.5, window, cx);
+            }
+            _ => return,
+        }
+        cx.stop_propagation();
     }
 
     fn crop_mark_row(&self) -> Div {
@@ -147,17 +319,16 @@ impl PortfolioView {
                 .py_1()
                 .text_size(px(13.0))
                 .text_color(rgba(CHALK_MUTED))
-                .hover(|s| s.text_color(rgb(CHALK_WHITE)).bg(rgb(KLEIN_HOVER)))
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    this.scroll_to(target_y);
-                    cx.notify();
+                .hover(|s| s.text_color(rgb(CHALK_WHITE)).underline())
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    this.animate_scroll_to(target_y, 8.0, window, cx);
                 }))
                 .child(label)
         };
 
-        let about_y = if is_mobile { 1120.0 } else { 780.0 };
-        let work_y = if is_mobile { 1660.0 } else { 1260.0 };
-        let avail_y = if is_mobile { 3300.0 } else { 2260.0 };
+        let about_y = if is_mobile { 1040.0 } else { 680.0 };
+        let work_y = if is_mobile { 1620.0 } else { 1090.0 };
+        let avail_y = if is_mobile { 3380.0 } else { 2150.0 };
 
         div()
             .w_full()
@@ -174,22 +345,14 @@ impl PortfolioView {
                 div()
                     .id("nav-brand")
                     .cursor(CursorStyle::PointingHand)
-                    .flex()
-                    .flex_row()
-                    .items_center()
-                    .gap_2()
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.scroll_to(0.0);
-                        cx.notify();
+                    .font_weight(FontWeight::BOLD)
+                    .text_size(px(15.0))
+                    .text_color(rgb(CHALK_WHITE))
+                    .hover(|s| s.opacity(0.85))
+                    .on_click(cx.listener(|this, _, window, cx| {
+                        this.animate_scroll_to(0.0, 8.0, window, cx);
                     }))
-                    .child(div().w(px(10.0)).h(px(10.0)).bg(coral_gradient()))
-                    .child(
-                        div()
-                            .font_weight(FontWeight::BOLD)
-                            .text_size(px(15.0))
-                            .text_color(rgb(CHALK_WHITE))
-                            .child("arkk.dev"),
-                    ),
+                    .child("arkk.dev"),
             )
             .child(
                 div()
@@ -208,11 +371,12 @@ impl PortfolioView {
                             .cursor(CursorStyle::PointingHand)
                             .px(px(12.0))
                             .py(px(6.0))
-                            .bg(coral_gradient())
+                            .border_1()
+                            .border_color(rgba(HAIRLINE_STRONG))
                             .text_color(rgb(CHALK_WHITE))
                             .font_weight(FontWeight::BOLD)
                             .text_size(px(13.0))
-                            .hover(|s| s.opacity(0.9))
+                            .hover(|s| s.bg(rgb(CHALK_WHITE)).text_color(rgb(KLEIN_BLUE)))
                             .on_click(|_, _, _| open_mailto())
                             .child("work@arkk.dev ↗"),
                     ),
@@ -250,7 +414,7 @@ impl PortfolioView {
         let perfect_h = 198.0 * title_scale;
         let imperf_h = 238.0 * title_scale;
 
-        let work_y = if is_mobile { 1660.0 } else { 1260.0 };
+        let work_y = if is_mobile { 1620.0 } else { 1090.0 };
 
         let creative_dev_line = StyledText::new(
             "> Creative developer for interactive web, branded games & playable experiences",
@@ -277,16 +441,9 @@ impl PortfolioView {
                     .gap(px(8.0))
                     .child(
                         div()
-                            .flex()
-                            .flex_row()
-                            .items_center()
-                            .gap_3()
-                            .child(
-                                div()
-                                    .text_size(px(12.0))
-                                    .text_color(rgba(CHALK_SUBTLE))
-                                    .child("ARKK.DEV // PORTFOLIO PROTOTYPE"),
-                            ),
+                            .text_size(px(12.0))
+                            .text_color(rgba(CHALK_SUBTLE))
+                            .child("ARKK.DEV // PORTFOLIO PROTOTYPE"),
                     )
                     // Progressive-defocus editorial serif headline ("Perfect Imperfection")
                     .child(
@@ -304,14 +461,15 @@ impl PortfolioView {
                                 div()
                                     .relative()
                                     .mt(px(-14.0 * title_scale))
-                                    // Warm coral-orange accent block behind "Imp" (Post3.png motif)
+                                    .pb(px(18.0 * title_scale))
+                                    // Editorial coral-orange gradient block flush with "I", sitting under/behind the baseline of "Im" (Post3.png)
                                     .child(
                                         div()
                                             .absolute()
-                                            .left(px(24.0 * title_scale))
-                                            .top(px(imperf_h * 0.45))
-                                            .w(px(265.0 * title_scale))
-                                            .h(px(82.0 * title_scale))
+                                            .left(px(34.0 * title_scale))
+                                            .top(px(imperf_h * 0.62))
+                                            .w(px(244.0 * title_scale))
+                                            .h(px(imperf_h * 0.42))
                                             .bg(coral_gradient()),
                                     )
                                     .child(
@@ -358,7 +516,7 @@ impl PortfolioView {
                             .child("> Bandung, Indonesia. Working with teams worldwide."),
                     ),
             )
-            // Primary CTAs
+            // Primary CTAs — crisp chalk-white & 1px architectural hairline contrast (no orange spam)
             .child(
                 div()
                     .flex()
@@ -373,8 +531,8 @@ impl PortfolioView {
                             .cursor(CursorStyle::PointingHand)
                             .px(px(18.0))
                             .py(px(11.0))
-                            .bg(coral_gradient())
-                            .text_color(rgb(CHALK_WHITE))
+                            .bg(rgb(CHALK_WHITE))
+                            .text_color(rgb(KLEIN_BLUE))
                             .font_weight(FontWeight::BOLD)
                             .text_size(px(13.5))
                             .hover(|s| s.opacity(0.9))
@@ -392,9 +550,8 @@ impl PortfolioView {
                             .text_color(rgb(CHALK_WHITE))
                             .text_size(px(13.5))
                             .hover(|s| s.bg(rgb(KLEIN_HOVER)))
-                            .on_click(cx.listener(move |this, _, _, cx| {
-                                this.scroll_to(work_y);
-                                cx.notify();
+                            .on_click(cx.listener(move |this, _, window, cx| {
+                                this.animate_scroll_to(work_y, 8.0, window, cx);
                             }))
                             .child("Selected Work ↓"),
                     ),
@@ -522,18 +679,10 @@ impl PortfolioView {
             .gap(px(22.0))
             .child(
                 div()
-                    .flex()
-                    .flex_row()
-                    .items_center()
-                    .gap_3()
-                    .child(
-                        div()
-                            .font_weight(FontWeight::BOLD)
-                            .text_size(px(if is_mobile { 26.0 } else { 32.0 }))
-                            .text_color(rgb(CHALK_WHITE))
-                            .child("/home/ark"),
-                    )
-                    .child(div().w(px(28.0)).h(px(10.0)).bg(coral_gradient())),
+                    .font_weight(FontWeight::BOLD)
+                    .text_size(px(if is_mobile { 26.0 } else { 32.0 }))
+                    .text_color(rgb(CHALK_WHITE))
+                    .child("/home/ark"),
             )
             .child(
                 div()
@@ -677,7 +826,12 @@ impl PortfolioView {
                                         .text_color(rgba(CHALK_SUBTLE))
                                         .child(format!("{} // {}", project.index, project.category)),
                                 )
-                                .child(div().w(px(14.0)).h(px(6.0)).bg(coral_gradient())),
+                                .child(
+                                    div()
+                                        .text_size(px(12.0))
+                                        .text_color(rgba(CHALK_SUBTLE))
+                                        .child("↗"),
+                                ),
                         )
                         .child(
                             div()
@@ -832,6 +986,8 @@ impl PortfolioView {
                     .child("Remote, GMT+7, flexible hours for EU/US teams"),
             );
 
+        // Contact lockup matching Post2.png: coral-orange square sits behind & touching the end ("er")
+        // of "Let's build together" right beside "work@arkk.dev".
         let contact_col = div()
             .flex_1()
             .flex()
@@ -840,36 +996,44 @@ impl PortfolioView {
             .gap(px(28.0))
             .child(
                 div()
-                    .flex()
-                    .flex_col()
-                    .gap(px(10.0))
+                    .id("avail-email-cta")
+                    .cursor(CursorStyle::PointingHand)
+                    .relative()
+                    .pb(px(14.0))
+                    .hover(|s| s.opacity(0.9))
+                    .on_click(|_, _, _| open_mailto())
+                    // Coral-orange square anchored tightly behind the "er" of "Let's build together"
                     .child(
                         div()
-                            .font_weight(FontWeight::BOLD)
-                            .text_size(px(18.0))
-                            .text_color(rgb(CHALK_WHITE))
-                            .child("Let's build together"),
+                            .absolute()
+                            .left(px(188.0))
+                            .top(px(10.0))
+                            .w(px(50.0))
+                            .h(px(50.0))
+                            .bg(coral_gradient()),
                     )
-                    // Email CTA with coral-orange accent square echoing Post2.png
                     .child(
                         div()
-                            .id("avail-email-cta")
-                            .cursor(CursorStyle::PointingHand)
+                            .relative()
                             .flex()
-                            .flex_row()
-                            .items_center()
-                            .gap(px(16.0))
-                            .py(px(6.0))
-                            .hover(|s| s.opacity(0.9))
-                            .on_click(|_, _, _| open_mailto())
+                            .flex_col()
+                            .gap(px(4.0))
                             .child(
                                 div()
-                                    .text_size(px(if is_mobile { 20.0 } else { 24.0 }))
+                                    .font_weight(FontWeight::BOLD)
+                                    .text_size(px(18.0))
+                                    .line_height(relative(1.3))
+                                    .text_color(rgb(CHALK_WHITE))
+                                    .child("Let's build together"),
+                            )
+                            .child(
+                                div()
+                                    .text_size(px(18.0))
+                                    .line_height(relative(1.3))
                                     .text_color(rgb(CHALK_WHITE))
                                     .underline()
                                     .child("work@arkk.dev"),
-                            )
-                            .child(div().w(px(38.0)).h(px(38.0)).bg(coral_gradient())),
+                            ),
                     ),
             )
             .child(
@@ -889,7 +1053,7 @@ impl PortfolioView {
                             .font_weight(FontWeight::BOLD)
                             .text_size(px(13.0))
                             .text_color(rgb(CHALK_WHITE))
-                            .hover(|s| s.bg(rgb(KLEIN_HOVER)))
+                            .hover(|s| s.bg(rgb(CHALK_WHITE)).text_color(rgb(KLEIN_BLUE)))
                             .on_click(|_, _, _| open_external("https://www.arkk.dev/"))
                             .child("Link in bio ↗"),
                     )
@@ -995,12 +1159,19 @@ impl PortfolioView {
 
 impl Render for PortfolioView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if !self.focused_once {
+            self.focused_once = true;
+            window.focus(&self.focus_handle, cx);
+        }
+
         let viewport_w: f32 = window.viewport_size().width.into();
         let is_mobile = viewport_w < 760.0;
         let is_compact = viewport_w < 1040.0;
 
         div()
             .id("portfolio-scroll")
+            .track_focus(&self.focus_handle)
+            .on_key_down(cx.listener(Self::on_key_down))
             .size_full()
             .overflow_y_scroll()
             .track_scroll(&self.scroll_handle)
@@ -1011,6 +1182,7 @@ impl Render for PortfolioView {
                 div()
                     .relative()
                     .w_full()
+                    .on_scroll(cx.listener(Self::on_scroll_wheel))
                     .flex()
                     .flex_col()
                     .items_center()

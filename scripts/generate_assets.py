@@ -84,21 +84,21 @@ def generate_portrait():
     out[~white_mask] = (*KLEIN_BLUE, 255)
     out[white_mask] = (*CHALK_WHITE, 255)
 
-    # Coral-orange accent block over the eyes (matching Post1.png placement & blend)
-    bx0 = int(target_w * 0.22)
-    by0 = int(target_h * 0.255)
-    bx1 = int(target_w * 0.51)
-    by1 = int(target_h * 0.39)
+    # Coral-orange overprint block over the eyes/upper face (matching Post1.png placement & blend)
+    bx0 = int(target_w * 0.19)
+    by0 = int(target_h * 0.24)
+    bx1 = int(target_w * 0.48)
+    by1 = int(target_h * 0.37)
     bw, bh = bx1 - bx0, by1 - by0
 
     coral = np.array(make_coral_block(bw, bh, seed=101), dtype=np.float32)
     region_white = white_mask[by0:by1, bx0:bx1]
 
-    # Let the white dithered portrait dots subtly lighten through the coral accent
+    # Risograph screen/overprint blend: white 1-bit portrait details shine cleanly through the coral gradient
     blended = coral.copy()
-    blended[region_white, 0] = np.clip(blended[region_white, 0] * 0.72 + 255 * 0.28, 0, 255)
-    blended[region_white, 1] = np.clip(blended[region_white, 1] * 0.72 + 255 * 0.28, 0, 255)
-    blended[region_white, 2] = np.clip(blended[region_white, 2] * 0.72 + 255 * 0.28, 0, 255)
+    blended[region_white, 0] = np.clip(blended[region_white, 0] * 0.24 + 255.0 * 0.76, 0, 255)
+    blended[region_white, 1] = np.clip(blended[region_white, 1] * 0.24 + 255.0 * 0.76, 0, 255)
+    blended[region_white, 2] = np.clip(blended[region_white, 2] * 0.24 + 255.0 * 0.76, 0, 255)
 
     out[by0:by1, bx0:bx1] = blended.astype(np.uint8)
 
@@ -194,8 +194,6 @@ def generate_project_thumbnails():
                 floor[y, gx] = 0.75
     g1 = np.clip(orb * 0.92 + floor * 0.75 + 0.06 * (1 - ny), 0.0, 1.0)
     im1 = bayer_dither_blue_white(g1)
-    c1 = make_coral_block(108, 34, seed=11)
-    im1.paste(c1, (36, 36), c1)
     im1.save(IMAGES_DIR / "proj_01.png", optimize=True)
 
     # 2. Branded Game: Isometric topographical terrain waves + beacon
@@ -208,8 +206,6 @@ def generate_project_thumbnails():
     beacon = np.clip(1.0 - np.sqrt((nx + 0.32) ** 2 + (ny + 0.18) ** 2) * 3.2, 0, 1)
     g2 = np.clip(wave * 0.55 + contour + beacon * 0.85, 0.0, 1.0)
     im2 = bayer_dither_blue_white(g2)
-    c2 = make_coral_block(48, 128, seed=22)
-    im2.paste(c2, (w - 86, 44), c2)
     im2.save(IMAGES_DIR / "proj_02.png", optimize=True)
 
     # 3. Playable Experience: Acoustic interference ripples
@@ -219,8 +215,6 @@ def generate_project_thumbnails():
     vignette = np.clip(1.15 - (nx**2 * 0.45 + ny**2 * 0.55), 0.0, 1.0)
     g3 = np.clip(interf * vignette, 0.0, 1.0)
     im3 = bayer_dither_blue_white(g3)
-    c3 = make_coral_block(76, 76, seed=33)
-    im3.paste(c3, (w // 2 - 38, h // 2 - 38), c3)
     im3.save(IMAGES_DIR / "proj_03.png", optimize=True)
 
     # 4. Creative Prototype: Architectural halftone disc & crosshairs
@@ -232,8 +226,6 @@ def generate_project_thumbnails():
     g4[h // 2 : h // 2 + 2, :] = 0.95
     g4[:, w // 2 : w // 2 + 2] = 0.95
     im4 = bayer_dither_blue_white(g4)
-    c4 = make_coral_block(136, 28, seed=44)
-    im4.paste(c4, (42, h - 68), c4)
     im4.save(IMAGES_DIR / "proj_04.png", optimize=True)
     print("Generated proj_01.png .. proj_04.png (640x400)")
 

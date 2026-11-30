@@ -8,11 +8,12 @@ on:
   workflow_dispatch:
     inputs:
       cname:
-        description: 'Custom domain (e.g. example.com)'
+        description: 'Custom domain (defaults to CNAME file: www.arkk.dev)'
         required: false
         type: string
 
 permissions:
+  contents: read
   pages: write
   id-token: write
 
@@ -27,27 +28,40 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v1
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
 
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
 
-      - name: Set base path for custom domain
-        if: github.event.inputs.cname
-        run: echo "BASE_PATH=/" >> $GITHUB_ENV
+      - name: Install Trunk
+        uses: jetli/trunk-action@v0.5.0
+        with:
+          version: v0.22.2
 
-      - name: Validate content
-        run: bun run validate
+      - name: Build GPUI Web + SEO static site
+        run: trunk build --release
 
-      - name: Build site
-        run: bun run build
+      - name: Ensure CNAME in dist
+        run: |
+          if [ -n "${{ github.event.inputs.cname }}" ]; then
+            echo "${{ github.event.inputs.cname }}" > dist/CNAME
+          elif [ ! -f dist/CNAME ] && [ -f CNAME ]; then
+            cp CNAME dist/CNAME
+          fi
+          test -f dist/CNAME
+          cat dist/CNAME
 
-      - name: Write CNAME
-        if: github.event.inputs.cname
-        run: echo "${{ github.event.inputs.cname }}" > dist/CNAME
+      - name: Verify static SEO output
+        run: |
+          grep -q 'rel="canonical" href="https://www.arkk.dev/"' dist/index.html
+          grep -q 'application/ld+json' dist/index.html
+          grep -q 'work@arkk.dev' dist/index.html
+          ! grep -q 'hire@arkk.dev' dist/index.html
 
-      - name: Upload artifact
+      - name: Upload Pages artifact
         if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>arkk.dev — Perfect Imperfection | Creative Developer &amp; Game Programmer</title>
+    <meta
+        name="description"
+        content="arkk.dev — User Experience-first game developer and creative programmer based in Bandung, Indonesia. Building interactive websites, branded games, and playable experiences for teams worldwide."
+    />
+    <meta name="theme-color" content="#1e1ef2" />
+    <link rel="canonical" href="https://www.arkk.dev/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="arkk.dev" />
+    <meta property="og:url" content="https://www.arkk.dev/" />
+    <meta property="og:title" content="arkk.dev — Perfect Imperfection" />
+    <meta
+        property="og:description"
+        content="A touch of artistic taste in building technology. Creative developer for interactive web, branded games &amp; playable experiences."
+    />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="arkk.dev — Perfect Imperfection" />
+    <meta
+        name="twitter:description"
+        content="User Experience-first game developer and creative programmer. Interactive websites, branded games &amp; creative prototypes."
+    />
+
+    <!-- Structured Data (Person JSON-LD) -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Ark",
+        "alternateName": "arkk.dev",
+        "url": "https://www.arkk.dev/",
+        "email": "mailto:work@arkk.dev",
+        "jobTitle": "Creative Developer & Game Programmer",
+        "description": "User Experience-first game developer and creative programmer. A touch of artistic taste in building technology — interactive web, branded games & playable experiences.",
+        "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Bandung",
+            "addressCountry": "ID"
+        },
+        "knowsLanguage": ["English", "Bahasa Indonesia"],
+        "knowsAbout": [
+            "Interactive websites",
+            "Branded games",
+            "Creative prototypes",
+            "Playable experiences",
+            "Game programming",
+            "Frontend engineering",
+            "Software engineering"
+        ]
+    }
+    </script>
+
+    <!-- Trunk Wasm + static asset directives -->
+    <link data-trunk rel="rust" data-bin="arkk-dev" />
+    <link data-trunk rel="copy-file" href="CNAME" />
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --klein: #1e1ef2;
+            --klein-deep: #1515d4;
+            --chalk: #f6f6ff;
+            --chalk-muted: rgba(246, 246, 255, 0.78);
+            --hairline: rgba(246, 246, 255, 0.55);
+            --coral-grad: linear-gradient(180deg, #ff4e2a 0%, #ffa675 100%);
+        }
+
+        html, body {
+            min-height: 100%;
+            background: var(--klein);
+            color: var(--chalk);
+            font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* When GPUI Wasm finishes mounting, hand the viewport to the GPU canvas
+           while preserving the semantic SEO shell in the DOM for crawlers & AT. */
+        html.gpui-mounted,
+        html.gpui-mounted body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        html.gpui-mounted body > canvas {
+            position: fixed;
+            inset: 0;
+            width: 100% !important;
+            height: 100% !important;
+            z-index: 10;
+            display: block;
+            outline: none;
+            touch-action: none;
+        }
+
+        html.gpui-mounted #seo-shell {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+            pointer-events: none;
+        }
+
+        /* Graceful static fallback styling (visible without JS/Wasm or during boot) */
+        #seo-shell {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 5rem;
+        }
+
+        #seo-shell header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px solid var(--hairline);
+            margin-bottom: 3rem;
+        }
+
+        #seo-shell nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.25rem;
+            font-size: 0.9rem;
+        }
+
+        #seo-shell a {
+            color: var(--chalk);
+            text-decoration: underline;
+            text-underline-offset: 4px;
+        }
+
+        #seo-shell h1,
+        #seo-shell h2 {
+            font-family: Georgia, "Times New Roman", serif;
+            font-weight: 400;
+            letter-spacing: -0.02em;
+            line-height: 1.05;
+        }
+
+        #seo-shell h1 {
+            font-size: clamp(3rem, 8vw, 5.5rem);
+            margin-bottom: 1.5rem;
+        }
+
+        #seo-shell h2 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            margin-bottom: 1.25rem;
+        }
+
+        #seo-shell section {
+            padding: 2.5rem 0;
+            border-bottom: 1px solid var(--hairline);
+        }
+
+        #seo-shell p,
+        #seo-shell li {
+            font-size: 0.95rem;
+            color: var(--chalk-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        #seo-shell ul {
+            list-style: none;
+            margin: 0.5rem 0 1.25rem;
+        }
+
+        #seo-shell .accent-pill {
+            display: inline-block;
+            padding: 0.35rem 0.85rem;
+            background: var(--coral-grad);
+            color: var(--chalk);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        #seo-shell .work-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        #seo-shell article {
+            border: 1px solid var(--hairline);
+            padding: 1.25rem;
+        }
+
+        #seo-shell article h3 {
+            font-size: 1rem;
+            color: var(--chalk);
+            margin-bottom: 0.4rem;
+        }
+
+        #seo-shell footer {
+            padding-top: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: var(--chalk-muted);
+        }
+    </style>
+</head>
+<body>
+    <div id="seo-shell">
+        <header>
+            <strong>arkk.dev</strong>
+            <nav aria-label="Primary">
+                <a href="#hero">index</a>
+                <a href="#about">/home/ark</a>
+                <a href="#work">selected-work</a>
+                <a href="#available">available</a>
+                <a href="mailto:work@arkk.dev">work@arkk.dev</a>
+            </nav>
+        </header>
+
+        <main>
+            <section id="hero" aria-labelledby="hero-title">
+                <p>arkk.dev</p>
+                <h1 id="hero-title">Perfect Imperfection</h1>
+                <p>&gt; A touch of artistic taste in building technology</p>
+                <p>&gt; Creative developer for interactive web, branded games &amp; playable experiences</p>
+                <p>&gt; Bandung, Indonesia. Working with teams worldwide.</p>
+                <p><a class="accent-pill" href="mailto:work@arkk.dev">work@arkk.dev ↗</a></p>
+            </section>
+
+            <section id="about" aria-labelledby="about-title">
+                <h2 id="about-title">/home/ark</h2>
+                <p><strong>$ cat ~/.config/desc.txt</strong></p>
+                <p>User Experience-first game developer and creative programmer</p>
+
+                <p><strong>$ ls /bin/roles</strong></p>
+                <ul>
+                    <li>game-programmer</li>
+                    <li>creative-developer</li>
+                    <li>frontend-programmer</li>
+                    <li>software-engineer</li>
+                </ul>
+
+                <p>&gt; Bandung, Indonesia. Working with teams worldwide.</p>
+            </section>
+
+            <section id="work" aria-labelledby="work-title">
+                <h2 id="work-title">Selected Work</h2>
+                <p>&gt; Prototype showcase — interactive web, branded games, and playable experiments</p>
+                <div class="work-grid">
+                    <article>
+                        <p>01 // INTERACTIVE WEB</p>
+                        <h3>Kinetic Archive</h3>
+                        <p>Spatial editorial microsite with real-time WebGPU surface studies and tactile typography.</p>
+                    </article>
+                    <article>
+                        <p>02 // BRANDED GAME</p>
+                        <h3>Signal Runner</h3>
+                        <p>Browser-native arcade campaign experience engineered for 60fps mobile and desktop play.</p>
+                    </article>
+                    <article>
+                        <p>03 // PLAYABLE EXPERIENCE</p>
+                        <h3>Soundfield 07</h3>
+                        <p>Generative audiovisual toy pairing procedural synthesis with responsive 1-bit visuals.</p>
+                    </article>
+                    <article>
+                        <p>04 // CREATIVE PROTOTYPE</p>
+                        <h3>Optical Grid</h3>
+                        <p>Experimental design-tool sandbox exploring risograph dithering and GPU layout primitives.</p>
+                    </article>
+                </div>
+            </section>
+
+            <section id="available" aria-labelledby="available-title">
+                <h2 id="available-title">Available</h2>
+                <ul>
+                    <li>Interactive websites</li>
+                    <li>Branded games</li>
+                    <li>Creative prototypes</li>
+                </ul>
+
+                <p>English &amp; Bahasa Indonesia</p>
+                <p>Remote, GMT+7, flexible hours for EU/US teams</p>
+
+                <p><strong>Let's build together</strong></p>
+                <p><a class="accent-pill" href="mailto:work@arkk.dev">work@arkk.dev</a></p>
+                <p><a href="https://www.arkk.dev/#work">Link in bio ↗</a></p>
+            </section>
+        </main>
+
+        <footer>
+            <span>arkk.dev — Perfect Imperfection</span>
+            <span><a href="mailto:work@arkk.dev">work@arkk.dev</a></span>
+        </footer>
+    </div>
+</body>
+</html>

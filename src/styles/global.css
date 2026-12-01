@@ -374,12 +374,12 @@ button:focus-visible {
   transform: rotate(-16deg);
 }
 
-.bg-watermark--footer {
+.bg-watermark--cta {
   width: clamp(220px, 28vw, 380px);
   height: auto;
   right: clamp(-30px, 3vw, 60px);
-  top: 2rem;
-  transform: rotate(14deg);
+  top: 50%;
+  transform: translateY(-50%) rotate(14deg);
   opacity: 0.16;
 }
 
@@ -722,19 +722,34 @@ button:focus-visible {
 }
 
 /* =========================================================
-   SECTION 3: /home/ark ABOUT ME (CONSOLIDATED)
+   SECTION 3: /home/ark (OPEN UNBOXED EDITORIAL TERMINAL)
    ========================================================= */
-.about-grid {
+.about-editorial {
   display: grid;
-  grid-template-columns: minmax(0, 0.65fr) minmax(0, 1.35fr);
-  gap: clamp(2rem, 5vw, 4rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2.5rem, 6vw, 5rem);
   align-items: start;
+}
+
+.about-col--terminal {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.about-col--services {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding-left: clamp(2rem, 5vw, 4rem);
+  border-left: 1px solid var(--hairline-subtle);
+  padding-top: 0.35rem;
 }
 
 .terminal-heading {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: clamp(1.75rem, 2.8vw, 2.25rem);
+  font-size: clamp(1.85rem, 2.8vw, 2.25rem);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.01em;
@@ -742,59 +757,25 @@ button:focus-visible {
   text-shadow: 0 0 26px rgba(255, 255, 255, 0.25);
 }
 
-.about-ark-anchor {
-  position: relative;
-  display: inline-block;
-}
-
-/* SECTION 3 CORAL HIGHLIGHT (1 of 1): Small coral square behind "ark" in /home/ark */
-.about-ark-highlight {
-  position: absolute;
-  right: -0.22em;
-  top: 0.22em;
-  width: 1.25em;
-  height: 1.25em;
-  z-index: 0;
-  background: linear-gradient(180deg, var(--coral-start) 0%, var(--coral-square-end) 100%);
-  pointer-events: none;
-}
-
-.about-ark-text {
-  position: relative;
-  z-index: 1;
-}
-
-.about-terminal-col {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 1px solid var(--hairline);
-  border-left: 1px solid var(--hairline);
-}
-
-.terminal-block {
-  padding: clamp(1.35rem, 2.5vw, 2rem);
-  border-right: 1px solid var(--hairline);
-  border-bottom: 1px solid var(--hairline);
+.editorial-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
 }
 
 .terminal-cmd {
-  margin: 0 0 0.85rem;
-  font-size: 0.925rem;
+  margin: 0;
+  font-size: clamp(1rem, 1.35vw, 1.125rem);
   font-weight: 700;
   color: var(--ink-white);
 }
 
 .terminal-out {
   margin: 0;
-  font-size: 0.975rem;
+  font-size: clamp(1rem, 1.35vw, 1.125rem);
   line-height: 1.6;
   color: var(--ink-soft);
-}
-
-.terminal-meta-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
+  max-width: 30rem;
 }
 
 .roles-list {
@@ -803,47 +784,63 @@ button:focus-visible {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  font-size: 0.975rem;
+  gap: 0.25rem;
+  font-size: clamp(1rem, 1.35vw, 1.125rem);
+  line-height: 1.55;
   color: var(--ink-soft);
 }
 
-.roles-list--strong {
-  color: var(--ink-white);
+.services-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: clamp(1.125rem, 1.75vw, 1.35rem);
   font-weight: 700;
+  line-height: 1.45;
+  color: var(--ink-white);
+}
+
+.services-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  font-size: clamp(1rem, 1.35vw, 1.125rem);
+  line-height: 1.6;
+  color: var(--ink-soft);
+  max-width: 28rem;
+}
+
+.services-meta p {
+  margin: 0;
 }
 
 /* =========================================================
-   SECTION 4: FOCUSED CTA + FOOTER (Post2 + Post1 signature)
+   SECTION 4: DEDICATED CENTERED CTA (Post2.png)
    ========================================================= */
-.site-footer {
-  position: relative;
-  padding-block: clamp(4.5rem, 8vw, 6.75rem) clamp(2rem, 4vw, 3rem);
+.cta-section {
   overflow: hidden;
+  padding-block: clamp(5rem, 10vw, 8rem);
 }
 
-.footer-inner {
+.cta-shell {
   display: flex;
-  flex-direction: column;
-  gap: clamp(2.5rem, 5vw, 4rem);
-}
-
-.footer-cta-band {
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-start;
+  justify-content: center;
 }
 
 .cta-poster-lockup {
   position: relative;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 0.35rem;
 }
 
 .cta-lead {
   margin: 0;
-  font-size: clamp(1.3rem, 2.4vw, 1.85rem);
+  font-size: clamp(1.35rem, 2.5vw, 1.95rem);
   font-weight: 700;
   line-height: 1.35;
   color: var(--ink-white);
@@ -854,7 +851,7 @@ button:focus-visible {
   display: inline-block;
 }
 
-/* SECTION 4 CORAL HIGHLIGHT (1 of 1): Square tucked behind trailing "er" next to work@arkk.dev (Post2.png) */
+/* CORAL HIGHLIGHT: Square tucked behind trailing "er" next to work@arkk.dev (Post2.png) */
 .cta-er-highlight {
   position: absolute;
   left: -0.1em;
@@ -874,7 +871,7 @@ button:focus-visible {
 .cta-email {
   position: relative;
   z-index: 1;
-  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  font-size: clamp(1.25rem, 2.3vw, 1.8rem);
   color: var(--ink-white);
   width: fit-content;
   border-bottom: 1px solid rgba(255, 255, 255, 0.55);
@@ -885,6 +882,21 @@ button:focus-visible {
 .cta-email:hover {
   border-bottom-color: var(--ink-white);
   opacity: 0.9;
+}
+
+/* =========================================================
+   FOOTER (Post1.png arkk.dev signature)
+   ========================================================= */
+.site-footer {
+  position: relative;
+  padding-block: clamp(2.5rem, 5vw, 4rem) clamp(2rem, 4vw, 3rem);
+  overflow: hidden;
+}
+
+.footer-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
 }
 
 .footer-signature {
@@ -924,12 +936,16 @@ button:focus-visible {
     padding: 24px 20px;
   }
 
-  .about-grid {
+  .about-editorial {
     grid-template-columns: 1fr;
+    gap: 2.5rem;
   }
 
-  .about-terminal-col {
-    grid-template-columns: 1fr;
+  .about-col--services {
+    padding-left: 0;
+    padding-top: 2rem;
+    border-left: none;
+    border-top: 1px solid var(--hairline-subtle);
   }
 }
 

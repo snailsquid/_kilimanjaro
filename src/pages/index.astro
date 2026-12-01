@@ -35,7 +35,7 @@ import {
   </header>
 
   <main id="main-content">
-    <!-- SECTION 1: HERO (Tagline + Portrait ONLY; 1 coral highlight: portrait eyes) -->
+    <!-- SECTION 1: HERO (Tagline + Portrait ONLY; coral highlight: portrait eyes) -->
     <section id="top" class="hero-section">
       <img
         src="/images/ark-mark.png"
@@ -69,7 +69,7 @@ import {
       </div>
     </section>
 
-    <!-- SECTION 2: SELECTED WORK (1 coral highlight: tucked under "Se" baseline) -->
+    <!-- SECTION 2: SELECTED WORK (coral highlight: tucked under "Se" baseline) -->
     <section
       id="selected-work"
       class="section-band work-section"
@@ -84,10 +84,6 @@ import {
               <BlurredDisplay text="Selected Work" as="span" />
             </h2>
           </div>
-          <p class="section-note">
-            Prototype showcase &mdash; interactive web, branded games &amp; playable
-            experiences.
-          </p>
         </div>
 
         <div class="work-grid">
@@ -126,25 +122,18 @@ import {
       </div>
     </section>
 
-    <!-- SECTION 3: /home/ark ABOUT ME (1 coral highlight: square behind "ark") -->
+    <!-- SECTION 3: /home/ark (Open unboxed editorial terminal typography) -->
     <section id="home-ark" class="section-band about-section" aria-labelledby="about-heading">
-      <div class="shell about-grid">
-        <div class="about-title-col">
-          <h2 id="about-heading" class="terminal-heading">
-            <span>/home/</span><span class="about-ark-anchor">
-              <span class="about-ark-highlight" aria-hidden="true"></span>
-              <span class="about-ark-text">ark</span>
-            </span>
-          </h2>
-        </div>
+      <div class="shell about-editorial">
+        <div class="about-col about-col--terminal">
+          <h2 id="about-heading" class="terminal-heading">{about.heading}</h2>
 
-        <div class="about-terminal-col">
-          <div class="terminal-block">
+          <div class="editorial-block">
             <p class="terminal-cmd">{about.descCommand}</p>
             <p class="terminal-out">{about.descOutput}</p>
           </div>
 
-          <div class="terminal-block">
+          <div class="editorial-block">
             <p class="terminal-cmd">{about.rolesCommand}</p>
             <ul class="roles-list">
               {about.roles.map((role) => (
@@ -152,41 +141,35 @@ import {
               ))}
             </ul>
           </div>
+        </div>
 
-          <div class="terminal-block">
-            <p class="terminal-cmd">{about.servicesCommand}</p>
-            <ul class="roles-list roles-list--strong">
-              {about.services.map((service) => (
-                <li>{service}</li>
-              ))}
-            </ul>
-          </div>
+        <div class="about-col about-col--services">
+          <ul class="services-list" aria-label="Services">
+            {about.services.map((service) => (
+              <li>{service}</li>
+            ))}
+          </ul>
 
-          <div class="terminal-block">
-            <p class="terminal-cmd">{about.availabilityCommand}</p>
-            <div class="terminal-meta-stack">
-              <p class="terminal-out">{site.languages}</p>
-              <p class="terminal-out">{site.availability}</p>
-            </div>
+          <div class="services-meta">
+            <p>{site.languages}</p>
+            <p>{site.availability}</p>
           </div>
         </div>
       </div>
     </section>
-  </main>
 
-  <!-- SECTION 4: FOCUSED CTA + FOOTER (1 coral highlight: square behind "er") -->
-  <footer id="contact" class="site-footer">
-    <img
-      src="/images/ark-mark.png"
-      alt=""
-      width="300"
-      height="300"
-      class="bg-watermark bg-watermark--footer"
-      aria-hidden="true"
-    />
+    <!-- SECTION 4: DEDICATED CENTERED CTA -->
+    <section id="contact" class="section-band cta-section" aria-label="Contact">
+      <img
+        src="/images/ark-mark.png"
+        alt=""
+        width="300"
+        height="300"
+        class="bg-watermark bg-watermark--cta"
+        aria-hidden="true"
+      />
 
-    <div class="shell footer-inner">
-      <div class="footer-cta-band">
+      <div class="shell cta-shell">
         <div class="cta-poster-lockup">
           <p class="cta-lead">
             <span>Let's build togeth</span><span class="cta-er-anchor">
@@ -199,13 +182,18 @@ import {
           </a>
         </div>
       </div>
+    </section>
+  </main>
 
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="shell footer-inner">
       <div class="footer-signature" aria-label="arkk.dev">
         <BlurredDisplay text="arkk.dev" as="div" />
       </div>
 
       <div class="footer-meta">
-        <span>&copy; {new Date().getFullYear()} {site.brand}</span>
+        <span>&copy; {new Date().getFullYear()}</span>
         <span>Remote &middot; GMT+7</span>
         <a href={`mailto:${site.email}`}>{site.email}</a>
       </div>

@@ -38,13 +38,11 @@ export const about = {
     'frontend-programmer',
     'software-engineer',
   ],
-  servicesCommand: '$ cat ~/.config/services.txt',
   services: [
     'Interactive websites',
     'Branded games',
     'Creative prototypes',
   ],
-  availabilityCommand: '$ env | grep -E "LANG|TZ"',
 };
 
 export const selectedWork: WorkItem[] = [

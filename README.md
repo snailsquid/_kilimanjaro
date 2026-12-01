@@ -23,4 +23,9 @@ npm run build
 npm run preview
 ```
 
-Static output is written to `dist/`, including `dist/CNAME` (`www.arkk.dev`) for GitHub Pages deployment.
+## Deployment (Cloudflare Pages)
+
+Deployed via **Cloudflare Pages** directly from GitHub with canonical apex URL `https://arkk.dev` (`www.arkk.dev` redirects to `https://arkk.dev`).
+
+- **Build command**: `npm run build`
+- **Build output directory**: `dist`

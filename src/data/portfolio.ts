@@ -15,7 +15,7 @@ export const site = {
   title: 'arkk.dev — Perfect Imperfection | Creative Developer & Game Programmer',
   description:
     'User Experience-first game developer and creative programmer. Building interactive websites, branded games, and playable experiences for teams worldwide.',
-  canonical: 'https://www.arkk.dev/',
+  canonical: 'https://arkk.dev/',
   email: 'work@arkk.dev',
   availability: 'Remote, GMT+7, flexible hours for EU/US teams',
   languages: 'English & Bahasa Indonesia',

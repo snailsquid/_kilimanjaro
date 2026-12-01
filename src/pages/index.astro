@@ -7,7 +7,6 @@ import {
   site,
   heroCopy,
   about,
-  services,
   selectedWork,
 } from '../data/portfolio';
 ---
@@ -21,21 +20,22 @@ import {
         {site.brand}
       </a>
 
-      <nav class="site-nav" aria-label="Primary navigation">
-        <a href="#home-ark">/home/ark</a>
-        <a href="#selected-work">selected-work</a>
-        <a href="#available">available</a>
-      </nav>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href="#selected-work">selected-work</a>
+          <a href="#home-ark">/home/ark</a>
+        </nav>
 
-      <a href={`mailto:${site.email}`} class="nav-email">
-        <span>{site.email}</span>
-        <ArrowUpRight size={13} />
-      </a>
+        <a href={`mailto:${site.email}`} class="nav-email">
+          <span>{site.email}</span>
+          <ArrowUpRight size={13} />
+        </a>
+      </div>
     </div>
   </header>
 
   <main id="main-content">
-    <!-- HERO -->
+    <!-- SECTION 1: HERO (Tagline + Portrait ONLY; 1 coral highlight: portrait eyes) -->
     <section id="top" class="hero-section">
       <img
         src="/images/ark-mark.png"
@@ -52,35 +52,15 @@ import {
             <span class="hero-headline__line">
               <BlurredDisplay text="Perfect" as="span" tight subtle />
             </span>
-            <span class="hero-headline__line hero-headline__line--imperfection">
-              <span class="hero-im-highlight" aria-hidden="true"></span>
+            <span class="hero-headline__line">
               <BlurredDisplay text="Imperfection" as="span" tight />
             </span>
           </h1>
 
-          <div class="hero-statements">
-            <p class="terminal-line">
-              <span class="prompt-chevron" aria-hidden="true">&gt;</span>
-              <span>{heroCopy.lead}</span>
-            </p>
-            <p class="terminal-line">
-              <span class="prompt-chevron" aria-hidden="true">&gt;</span>
-              <span>
-                <strong>{heroCopy.subleadBold}</strong> {heroCopy.subleadRest}
-              </span>
-            </p>
-          </div>
-
-          <div class="hero-actions">
-            <a href={`mailto:${site.email}`} class="btn btn--primary">
-              <span>Let's build together</span>
-              <ArrowUpRight size={15} />
-            </a>
-            <a href="#selected-work" class="btn btn--ghost">
-              <span>Selected Work</span>
-              <span aria-hidden="true">&darr;</span>
-            </a>
-          </div>
+          <p class="terminal-line hero-tagline">
+            <span class="prompt-chevron" aria-hidden="true">&gt;</span>
+            <span>{heroCopy.lead}</span>
+          </p>
         </div>
 
         <div class="hero-portrait-col">
@@ -89,36 +69,7 @@ import {
       </div>
     </section>
 
-    <!-- ABOUT & ROLES -->
-    <section id="home-ark" class="section-band about-section" aria-labelledby="about-heading">
-      <div class="shell about-grid">
-        <div class="about-title-col">
-          <h2 id="about-heading" class="terminal-heading">{about.heading}</h2>
-          <p class="about-location">
-            <span class="prompt-chevron" aria-hidden="true">&gt;</span>
-            <span>{site.location}</span>
-          </p>
-        </div>
-
-        <div class="about-terminal-col">
-          <div class="terminal-block">
-            <p class="terminal-cmd">{about.descCommand}</p>
-            <p class="terminal-out">{about.descOutput}</p>
-          </div>
-
-          <div class="terminal-block">
-            <p class="terminal-cmd">{about.rolesCommand}</p>
-            <ul class="roles-list">
-              {about.roles.map((role) => (
-                <li>{role}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SELECTED WORK -->
+    <!-- SECTION 2: SELECTED WORK (1 coral highlight: tucked under "Se" baseline) -->
     <section
       id="selected-work"
       class="section-band work-section"
@@ -128,7 +79,8 @@ import {
         <div class="section-header">
           <div>
             <p class="section-kicker">$ ls ./selected-work</p>
-            <h2 id="work-heading" class="section-display-title">
+            <h2 id="work-heading" class="section-display-title section-display-title--highlighted">
+              <span class="work-se-highlight" aria-hidden="true"></span>
               <BlurredDisplay text="Selected Work" as="span" />
             </h2>
           </div>
@@ -174,72 +126,47 @@ import {
       </div>
     </section>
 
-    <!-- AVAILABLE & CONTACT -->
-    <section
-      id="available"
-      class="section-band available-section"
-      aria-labelledby="available-heading"
-    >
-      <img
-        src="/images/ark-mark.png"
-        alt=""
-        width="300"
-        height="300"
-        class="bg-watermark bg-watermark--available"
-        aria-hidden="true"
-      />
+    <!-- SECTION 3: /home/ark ABOUT ME (1 coral highlight: square behind "ark") -->
+    <section id="home-ark" class="section-band about-section" aria-labelledby="about-heading">
+      <div class="shell about-grid">
+        <div class="about-title-col">
+          <h2 id="about-heading" class="terminal-heading">
+            <span>/home/</span><span class="about-ark-anchor">
+              <span class="about-ark-highlight" aria-hidden="true"></span>
+              <span class="about-ark-text">ark</span>
+            </span>
+          </h2>
+        </div>
 
-      <div class="shell available-inner">
-        <h2 id="available-heading" class="available-headline" aria-label="Available">
-          <BlurredDisplay text="Available" as="span" />
-        </h2>
+        <div class="about-terminal-col">
+          <div class="terminal-block">
+            <p class="terminal-cmd">{about.descCommand}</p>
+            <p class="terminal-out">{about.descOutput}</p>
+          </div>
 
-        <div class="available-grid">
-          <div class="available-info">
-            <ul class="services-list" aria-label="Services">
-              {services.map((service) => (
+          <div class="terminal-block">
+            <p class="terminal-cmd">{about.rolesCommand}</p>
+            <ul class="roles-list">
+              {about.roles.map((role) => (
+                <li>{role}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="terminal-block">
+            <p class="terminal-cmd">{about.servicesCommand}</p>
+            <ul class="roles-list roles-list--strong">
+              {about.services.map((service) => (
                 <li>{service}</li>
               ))}
             </ul>
-
-            <div class="available-meta">
-              <p>{site.languages}</p>
-              <p>{site.availability}</p>
-            </div>
           </div>
 
-          <div class="available-cta">
-            <div class="cta-poster-lockup">
-              <p class="cta-lead">
-                <span>Let's build togeth</span><span class="cta-er-anchor">
-                  <span class="cta-er-highlight" aria-hidden="true"></span>
-                  <span class="cta-er-text">er</span>
-                </span>
-              </p>
-              <a href={`mailto:${site.email}`} class="cta-email">
-                {site.email}
-              </a>
-            </div>
-
-            <div class="cta-links">
-              <a
-                href={site.bioUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="bio-link"
-              >
-                <span>Link in bio</span>
-                <ArrowUpRight size={18} />
-              </a>
-              <a
-                href={site.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="bio-link bio-link--muted"
-              >
-                <span>GitHub</span>
-                <ArrowUpRight size={16} />
-              </a>
+          <div class="terminal-block">
+            <p class="terminal-cmd">{about.availabilityCommand}</p>
+            <div class="terminal-meta-stack">
+              <p class="terminal-out">{site.languages}</p>
+              <p class="terminal-out">{site.availability}</p>
             </div>
           </div>
         </div>
@@ -247,15 +174,39 @@ import {
     </section>
   </main>
 
-  <footer class="site-footer">
+  <!-- SECTION 4: FOCUSED CTA + FOOTER (1 coral highlight: square behind "er") -->
+  <footer id="contact" class="site-footer">
+    <img
+      src="/images/ark-mark.png"
+      alt=""
+      width="300"
+      height="300"
+      class="bg-watermark bg-watermark--footer"
+      aria-hidden="true"
+    />
+
     <div class="shell footer-inner">
+      <div class="footer-cta-band">
+        <div class="cta-poster-lockup">
+          <p class="cta-lead">
+            <span>Let's build togeth</span><span class="cta-er-anchor">
+              <span class="cta-er-highlight" aria-hidden="true"></span>
+              <span class="cta-er-text">er</span>
+            </span>
+          </p>
+          <a href={`mailto:${site.email}`} class="cta-email">
+            {site.email}
+          </a>
+        </div>
+      </div>
+
       <div class="footer-signature" aria-label="arkk.dev">
         <BlurredDisplay text="arkk.dev" as="div" />
       </div>
 
       <div class="footer-meta">
         <span>&copy; {new Date().getFullYear()} {site.brand}</span>
-        <span>Bandung, Indonesia &middot; GMT+7</span>
+        <span>Remote &middot; GMT+7</span>
         <a href={`mailto:${site.email}`}>{site.email}</a>
       </div>
     </div>

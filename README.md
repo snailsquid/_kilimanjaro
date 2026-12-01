@@ -4,7 +4,7 @@ Single-page static portfolio prototype for **arkk.dev**, built with **Astro** an
 
 ## Design System
 
-- **Palette**: Electric cobalt blue (`#0000FE`, `#0000E5` → `#3400E5`), chalk white (`#FFFFFF`, `#E8EAF4`), and restrained coral-orange highlight accents (`#F8432E` → `#FFB182`) placed strictly at three editorial focal points.
+- **Palette**: Electric cobalt blue (`#0000FE`, `#0000E5` → `#3400E5`), chalk white (`#FFFFFF`, `#E8EAF4`), and restrained coral-orange highlight accents (`#F8432E` → `#FFB182`) placed strictly at one editorial focal point per section.
 - **Typography**: `American Typewriter` (with self-hosted `Courier Prime` fallback) for progressive left-to-right blurred display headings, and self-hosted `PT Mono` for terminal and body copy.
 - **Textures & Imagery**: Risograph paper grain overlay, architectural `1px` hairline grid & crop marks, and a native-grid 1-bit dithered portrait (`375×655`).
 

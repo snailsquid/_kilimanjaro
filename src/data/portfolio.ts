@@ -14,21 +14,17 @@ export const site = {
   brand: 'arkk.dev',
   title: 'arkk.dev — Perfect Imperfection | Creative Developer & Game Programmer',
   description:
-    'User Experience-first game developer and creative programmer based in Bandung, Indonesia. Building interactive websites, branded games, and playable experiences for teams worldwide.',
+    'User Experience-first game developer and creative programmer. Building interactive websites, branded games, and playable experiences for teams worldwide.',
   canonical: 'https://www.arkk.dev/',
   email: 'work@arkk.dev',
-  location: 'Bandung, Indonesia. Working with teams worldwide.',
   availability: 'Remote, GMT+7, flexible hours for EU/US teams',
   languages: 'English & Bahasa Indonesia',
   githubUrl: 'https://github.com/snailsquid',
   linkedinUrl: 'https://www.linkedin.com/in/arkandhiya-ibrahim-dewantara-576059235',
-  bioUrl: 'https://github.com/snailsquid',
 };
 
 export const heroCopy = {
   lead: 'A touch of artistic taste in building technology',
-  subleadBold: 'Creative developer',
-  subleadRest: 'for interactive web, branded games & playable experiences',
 };
 
 export const about = {
@@ -42,13 +38,14 @@ export const about = {
     'frontend-programmer',
     'software-engineer',
   ],
+  servicesCommand: '$ cat ~/.config/services.txt',
+  services: [
+    'Interactive websites',
+    'Branded games',
+    'Creative prototypes',
+  ],
+  availabilityCommand: '$ env | grep -E "LANG|TZ"',
 };
-
-export const services = [
-  'Interactive websites',
-  'Branded games',
-  'Creative prototypes',
-];
 
 export const selectedWork: WorkItem[] = [
   {

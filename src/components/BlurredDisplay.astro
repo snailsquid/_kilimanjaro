@@ -1,0 +1,25 @@
+---
+interface Props {
+  text: string;
+  as?: 'h1' | 'h2' | 'div' | 'span';
+  class?: string;
+  tight?: boolean;
+  subtle?: boolean;
+}
+
+const {
+  text,
+  as = 'span',
+  class: className = '',
+  tight = false,
+  subtle = false,
+} = Astro.props;
+const Tag = as;
+---
+
+<Tag
+  class={`blurred-display ${tight ? 'blurred-display--tight' : ''} ${subtle ? 'blurred-display--subtle' : ''} ${className}`}
+  data-text={text}
+>
+  <span class="blurred-display__sharp">{text}</span>
+</Tag>

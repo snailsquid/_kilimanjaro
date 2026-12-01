@@ -1,0 +1,28 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+---
+
+<figure class={`portrait-frame ${className}`}>
+  <span class="crop-line crop-line--top" aria-hidden="true"></span>
+  <span class="crop-line crop-line--bottom" aria-hidden="true"></span>
+  <span class="crop-line crop-line--left" aria-hidden="true"></span>
+  <span class="crop-line crop-line--right" aria-hidden="true"></span>
+
+  <div class="portrait-viewport">
+    <div class="portrait-blue-base" aria-hidden="true"></div>
+    <div class="portrait-eye-highlight" aria-hidden="true"></div>
+    <img
+      src="/images/ryo.png"
+      alt="1-bit dithered portrait of Ark, creative developer and game programmer"
+      width="375"
+      height="655"
+      loading="eager"
+      decoding="async"
+      class="portrait-dither"
+    />
+  </div>
+</figure>

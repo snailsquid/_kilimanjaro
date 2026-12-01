@@ -1,0 +1,63 @@
+---
+import '@fontsource/pt-mono/latin-400.css';
+import '@fontsource/courier-prime/latin-400.css';
+import '../styles/global.css';
+import { site } from '../data/portfolio';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = site.title, description = site.description } = Astro.props;
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Ark',
+  alternateName: 'arkk.dev',
+  url: site.canonical,
+  email: `mailto:${site.email}`,
+  jobTitle: 'Creative Developer & Game Programmer',
+  description: site.description,
+  knowsLanguage: ['English', 'Indonesian'],
+  sameAs: [site.githubUrl, site.linkedinUrl],
+};
+
+const faviconSvg = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#0000FE"/><rect x="8" y="8" width="48" height="48" fill="none" stroke="#FFFFFF" stroke-width="2"/><text x="32" y="42" text-anchor="middle" fill="#FFFFFF" font-family="American Typewriter, Georgia, serif" font-size="30">a.</text></svg>'
+)}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0000FE" />
+    <link rel="canonical" href={site.canonical} />
+    <link rel="icon" type="image/svg+xml" href={faviconSvg} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.brand} />
+    <meta property="og:url" content={site.canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+  </head>
+  <body>
+    <div class="riso-grain-layer" aria-hidden="true"></div>
+    <div class="riso-noise-layer" aria-hidden="true"></div>
+    <slot />
+  </body>
+</html>

@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       cname:
-        description: 'Custom domain (e.g. example.com)'
+        description: 'Custom domain (e.g. www.arkk.dev)'
         required: false
         type: string
 
@@ -27,25 +27,31 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v1
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
 
       - name: Install dependencies
-        run: bun install --frozen-lockfile
+        run: npm ci
 
-      - name: Set base path for custom domain
-        if: github.event.inputs.cname
-        run: echo "BASE_PATH=/" >> $GITHUB_ENV
-
-      - name: Validate content
-        run: bun run validate
+      - name: Type check
+        run: npm run check
 
       - name: Build site
-        run: bun run build
+        env:
+          BASE_PATH: /
+          SITE_URL: https://www.arkk.dev
+        run: npm run build
 
-      - name: Write CNAME
-        if: github.event.inputs.cname
-        run: echo "${{ github.event.inputs.cname }}" > dist/CNAME
+      - name: Ensure CNAME
+        run: |
+          if [ -n "${{ github.event.inputs.cname }}" ]; then
+            echo "${{ github.event.inputs.cname }}" > dist/CNAME
+          elif [ ! -f dist/CNAME ] && [ -f CNAME ]; then
+            cp CNAME dist/CNAME
+          fi
 
       - name: Upload artifact
         if: github.ref == 'refs/heads/main'

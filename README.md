@@ -1,41 +1,26 @@
-# Portfolio
+# arkk.dev — Perfect Imperfection
 
-A YAML-driven static portfolio built with Astro and deployed to GitHub Pages.
+Single-page static portfolio prototype for **arkk.dev**, built with **Astro** and zero client-side JavaScript.
 
-## Content
+## Design System
 
-All editable content lives in `src/data/`:
+- **Palette**: Electric cobalt blue (`#0000FE`, `#0000E5` → `#3400E5`), chalk white (`#FFFFFF`, `#E8EAF4`), and restrained coral-orange highlight accents (`#F8432E` → `#FFB182`) placed strictly at one editorial focal point per section.
+- **Typography**: `American Typewriter` (with self-hosted `Courier Prime` fallback) for progressive left-to-right blurred display headings, and self-hosted `PT Mono` for terminal and body copy.
+- **Textures & Imagery**: Risograph paper grain overlay, architectural `1px` hairline grid & crop marks, and a native-grid 1-bit dithered portrait (`375×655`).
 
-- `profile.yml` — name, title, tagline, email, links
-- `experience.yml` — work history
-- `projects.yml` — project entries
-- `skills.yml` — skills grouped by category
-
-Bots and humans should edit only these YAML files. The site and components read from them at build time.
-
-## Local development
+## Local Development
 
 ```bash
-bun install
-bun run dev
+npm install
+npm run dev
 ```
 
-Validate content:
+## Type Check & Production Build
 
 ```bash
-bun run validate
+npm run check
+npm run build
+npm run preview
 ```
 
-Build for production:
-
-```bash
-bun run build
-```
-
-## Custom domain
-
-1. Go to the repository's **Settings > Pages**.
-2. Under **Custom domain**, enter your domain and save.
-3. Run the **Deploy to GitHub Pages** workflow manually with the `cname` input.
-
-The workflow writes `dist/CNAME` and forces `BASE_PATH=/`.
+Static output is written to `dist/`, including `dist/CNAME` (`www.arkk.dev`) for GitHub Pages deployment.

@@ -8,6 +8,7 @@ export interface WorkItem {
   stack: string[];
   thumbnail: string;
   status: string;
+  url: string;
 }
 
 export const site = {
@@ -20,6 +21,7 @@ export const site = {
   availability: 'Remote, GMT+7, flexible hours for EU/US teams',
   languages: 'English & Bahasa Indonesia',
   githubUrl: 'https://github.com/snailsquid',
+  itchUrl: 'https://snailsquid.itch.io/',
   linkedinUrl: 'https://www.linkedin.com/in/arkandhiya-ibrahim-dewantara-576059235',
 };
 
@@ -47,51 +49,68 @@ export const about = {
 
 export const selectedWork: WorkItem[] = [
   {
-    id: 'kinetic-web-atlas',
+    id: '2028',
     index: '01',
-    title: 'Kinetic Web Atlas',
-    category: 'Interactive Web',
+    title: '2028',
+    category: 'Puzzle / Simulation',
     year: '2026',
     summary:
-      'Spatial editorial microsite combining custom WebGL typography, tactile scroll choreography, and sub-second static delivery.',
-    stack: ['Astro', 'WebGL', 'TypeScript', 'GLSL'],
-    thumbnail: '/images/work-1.png',
-    status: 'Prototype',
+      'Welcome! Please declare your belongings. A low-poly 3D management and inspection puzzle game built for GameJam+ 26/27 Indonesia.',
+    stack: ['Windows', '3D', 'Low-poly', 'GameJam+ 26/27'],
+    thumbnail: '/images/work-2028.png',
+    status: 'Released',
+    url: 'https://maruusal.itch.io/2028',
   },
   {
-    id: 'horizon-drift-arcade',
+    id: 'disspectral',
     index: '02',
-    title: 'Horizon Drift Arcade',
-    category: 'Branded Game',
+    title: 'Disspectral',
+    category: 'Detective / Visual Novel',
     year: '2026',
     summary:
-      'Browser-first retro campaign racer built for mobile and desktop social launches with instant play and leaderboard telemetry.',
-    stack: ['HTML5 Canvas', 'WebAudio', 'TypeScript'],
-    thumbnail: '/images/work-2.png',
-    status: 'Prototype',
+      'Step into rookie FBI special agent Lucas’s first case investigating the murder of rising star Florence in a branching detective visual novel with 4 endings.',
+    stack: ['Windows', 'Linux', 'Detective', 'Visual Novel'],
+    thumbnail: '/images/work-disspectral.png',
+    status: 'In Development',
+    url: 'https://jambee-hive.itch.io/disspectral',
   },
   {
-    id: 'monolith-sandbox',
+    id: 'abreacadabrick',
     index: '03',
-    title: 'Monolith Sandbox',
-    category: 'Playable Experience',
-    year: '2025',
+    title: 'Abreacadabrick',
+    category: 'Interactive Fiction',
+    year: '2026',
     summary:
-      'Isometric interactive toy where visitors assemble architectural soundscapes with tactile physics and zero-friction controls.',
-    stack: ['Three.js', 'Physics', 'Procedural Audio'],
-    thumbnail: '/images/work-3.png',
-    status: 'Prototype',
+      'Break those bricks! No, everything? A singleplayer interactive fiction game crafted for Garena Game Jam #3.',
+    stack: ['Singleplayer', 'Interactive Fiction', 'Garena Game Jam #3'],
+    thumbnail: '/images/work-abreacadabrick.png',
+    status: 'Released',
+    url: 'https://clammia.itch.io/abreacadabrick',
   },
   {
-    id: 'moire-field-synth',
+    id: 'democracheese',
     index: '04',
-    title: 'Moiré Field Synth',
-    category: 'Creative Prototype',
+    title: 'DemocraCheese',
+    category: 'Browser Game',
     year: '2025',
     summary:
-      'Real-time 1-bit dithering and interference pattern lab exploring risograph print aesthetics inside GPU fragment shaders.',
-    stack: ['WebGPU', 'WGSL', 'Dithering'],
-    thumbnail: '/images/work-4.png',
-    status: 'Prototype',
+      'Democracy? Yeah right. A playful browser-based Unity game created with JamBee Hive for GameJam+ 25/26 Indonesia.',
+    stack: ['Unity', 'HTML5', 'GameJam+ 25/26'],
+    thumbnail: '/images/work-democracheese.png',
+    status: 'Released',
+    url: 'https://snailsquid.itch.io/democracheese',
+  },
+  {
+    id: 'duck-shoot',
+    index: '05',
+    title: 'Duck Shoot',
+    category: 'Arcade / Simulation',
+    year: '2025',
+    summary:
+      'Ready, set, SHOOT! A first-person arcade shooting simulation developed for GAMESEED 2025 Student.',
+    stack: ['Windows', 'Arcade', 'First-Person', 'GAMESEED 2025'],
+    thumbnail: '/images/work-duck-shoot.png',
+    status: 'In Development',
+    url: 'https://clammia.itch.io/184-jambee-student-duck-shoot',
   },
 ];

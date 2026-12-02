@@ -89,35 +89,76 @@ import {
         <div class="work-grid">
           {selectedWork.map((item) => (
             <article class="work-card">
-              <div class="work-card__meta">
-                <span class="work-card__index">{item.index}</span>
-                <span class="work-card__category">{item.category}</span>
-                <span class="work-card__year">{item.year}</span>
-              </div>
+              <a
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="work-card__link"
+                aria-label={`${item.title} on itch.io (opens in new tab)`}
+              >
+                <div class="work-card__meta">
+                  <span class="work-card__index">{item.index}</span>
+                  <span class="work-card__category">{item.category}</span>
+                  <span class="work-card__year">{item.year}</span>
+                </div>
 
-              <div class="work-card__thumb">
-                <img
-                  src={item.thumbnail}
-                  alt={`${item.title} — 1-bit dithered preview`}
-                  width="320"
-                  height="192"
-                  loading="eager"
-                  decoding="async"
-                />
-                <span class="work-card__badge">{item.status}</span>
-              </div>
+                <div class="work-card__thumb">
+                  <img
+                    src={item.thumbnail}
+                    alt={`${item.title} — 1-bit dithered preview`}
+                    width="320"
+                    height="192"
+                    loading="eager"
+                    decoding="async"
+                  />
+                  <span class="work-card__badge">{item.status}</span>
+                </div>
 
-              <div class="work-card__body">
-                <h3 class="work-card__title">{item.title}</h3>
-                <p class="work-card__summary">{item.summary}</p>
-                <ul class="work-card__stack" aria-label="Technologies">
-                  {item.stack.map((tech) => (
-                    <li>{tech}</li>
-                  ))}
-                </ul>
-              </div>
+                <div class="work-card__body">
+                  <div class="work-card__title-row">
+                    <h3 class="work-card__title">{item.title}</h3>
+                    <span class="work-card__arrow" aria-hidden="true">
+                      <ArrowUpRight size={15} />
+                    </span>
+                  </div>
+                  <p class="work-card__summary">{item.summary}</p>
+                  <ul class="work-card__stack" aria-label="Tags and platforms">
+                    {item.stack.map((tech) => (
+                      <li>{tech}</li>
+                    ))}
+                  </ul>
+                </div>
+              </a>
             </article>
           ))}
+
+          <article class="work-card work-card--cta">
+            <a
+              href={site.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="work-card__link"
+              aria-label="Visit GitHub profile (opens in new tab)"
+            >
+              <div class="work-card__meta">
+                <span class="work-card__index">06</span>
+                <span class="work-card__category">Open Source</span>
+                <span class="work-card__year">GitHub</span>
+              </div>
+
+              <div class="work-card__cta-body">
+                <p class="work-card__cta-cmd">$ open github.com/snailsquid</p>
+                <h3 class="work-card__cta-title">More projects &amp; source code</h3>
+                <p class="work-card__summary">
+                  Game prototypes, interactive web experiments, and repositories on GitHub.
+                </p>
+                <span class="work-card__cta-btn">
+                  <span>View GitHub</span>
+                  <ArrowUpRight size={14} />
+                </span>
+              </div>
+            </a>
+          </article>
         </div>
       </div>
     </section>
@@ -195,6 +236,7 @@ import {
       <div class="footer-meta">
         <span>&copy; {new Date().getFullYear()}</span>
         <span>Remote &middot; GMT+7</span>
+        <a href={site.githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href={`mailto:${site.email}`}>{site.email}</a>
       </div>
     </div>
